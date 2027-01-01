@@ -1,4 +1,4 @@
-# six-frames v001
+# six-frames v002
 
 [Browser and device test plan](../tools/test-profile.json)
 
