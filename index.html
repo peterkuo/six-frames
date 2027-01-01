@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#1a1714">
+  <meta name="description" content="Six Frames — 90s disposable film camera mini-game. Frame living pixel street moments with only 6 exposures and develop your contact sheet.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Six Frames">
+  <meta property="og:description" content="Only 6 frames left on your disposable camera. Catch 3 fleeting street moments and develop a 90s film contact sheet.">
+  <title>Six Frames</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./audio.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body data-theme="film">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong data-text="appTitle">Six Frames</strong>
+        <span class="meta-line" dir="ltr"><small id="version"></small> · by TaiOne</span>
+      </div>
+      <div class="top-actions">
+        <button id="themeToggle" type="button" class="pill-btn" aria-label="Switch visual theme">FILM</button>
+        <button id="muteBtn" type="button" class="icon-btn" aria-label="Toggle sound" aria-pressed="false">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="fullscreenBtn" type="button" class="icon-btn" aria-label="Fullscreen" title="Fullscreen (F)">⛶</button>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-col" aria-label="Camera viewfinder">
+        <button id="fsExitBtn" type="button" class="fs-exit-btn" hidden>✕</button>
+        <div class="mobile-hud" aria-live="off">
+          <div class="mh-item">
+            <span class="mh-label" data-text="framesLeft">Frames</span>
+            <output id="mFramesVal" class="num" dir="ltr">06</output>
+          </div>
+          <div class="mh-item">
+            <span class="mh-label" data-text="score">Score</span>
+            <output id="mScoreVal" class="num" dir="ltr">0</output>
+          </div>
+          <div class="mh-item">
+            <span class="mh-label" data-text="missions">Missions</span>
+            <output id="mMissionVal" class="num" dir="ltr">0/3</output>
+          </div>
+        </div>
+
+        <div class="stage-wrap">
+          <canvas id="street" width="480" height="300" role="img" aria-label="Retro sunset street scene"></canvas>
+
+          <div id="darkroomOverlay" class="stage-overlay" hidden>
+            <div class="darkroom-card">
+              <div class="darkroom-head">
+                <h2 class="overlay-title" data-text="darkroomTitle">Contact Sheet</h2>
+                <span class="score-pill num" id="finalScoreVal" dir="ltr">0</span>
+              </div>
+              <canvas id="contactSheet" width="420" height="196" aria-label="Developed 6-frame film contact sheet"></canvas>
+              <div class="overlay-actions">
+                <button id="newRollBtn" type="button" class="primary-btn" data-text="newRoll">New Roll</button>
+                <button id="saveStripBtn" type="button" class="secondary-btn" data-text="saveStrip">Save PNG</button>
+                <button id="overlayShareBtn" type="button" class="secondary-btn" data-text="shareChallenge">Share</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="camera-bar">
+          <div class="mission-strip" id="mobileMissions" aria-label="Photo missions"></div>
+          <button id="shutterBtn" type="button" class="shutter-btn" data-text="shutter">SNAP</button>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Film roll status and missions">
+        <div class="card telemetry-card">
+          <div class="stat-grid">
+            <div class="stat-cell">
+              <span class="stat-label" data-text="framesLeft">Frames</span>
+              <output id="framesVal" class="stat-num num" dir="ltr">06</output>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="score">Score</span>
+              <output id="scoreVal" class="stat-num num" dir="ltr">0</output>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="best">Best</span>
+              <output id="bestVal" class="stat-num num" dir="ltr">0</output>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="missions">Missions</span>
+              <output id="missionCountVal" class="stat-num num" dir="ltr">0/3</output>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h3 class="card-title" data-text="missionList">Roll Missions</h3>
+          <ul id="missionList" class="mission-list"></ul>
+        </div>
+
+        <div class="card action-card">
+          <button id="resetRollBtn" type="button" class="secondary-btn" data-text="newRoll">New Roll</button>
+          <button id="share" type="button" class="share-btn" data-text="shareChallenge">Share</button>
+        </div>
+
+        <div class="card info-card">
+          <p class="desk-keys" data-text="deskKeys">Move Pointer / Arrow Keys to Frame · Space or Click to Snap</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+    <div class="how-to">
+      <h3 data-text="howToTitle">How to play</h3>
+      <ul>
+        <li data-text="ruleRoll">You only have 6 frames on your disposable film roll. Move the viewfinder to frame fleeting street moments.</li>
+        <li data-text="ruleMissions">Complete all 3 Roll Missions (passing train, jumping cat, gliding paper plane, glowing lantern, cyclist, bird) for big bonuses.</li>
+        <li data-text="ruleDevelop">After frame 6, your photos develop into a 90s darkroom contact sheet you can save as a PNG keepsake.</li>
+      </ul>
+    </div>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="six-frames.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=six-frames&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>
